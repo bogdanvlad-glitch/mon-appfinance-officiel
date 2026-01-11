@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MonAppFinance</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+  background:#0b1220;
+  color:white;
+  overflow-x:hidden;
+}
+
+/* ===== BACKGROUND ===== */
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+}
+
+/* ===== UTILS ===== */
+.hidden{display:none}
+.center{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* ===== LOGIN ===== */
+.login-box{
+  width:90%;
+  max-width:380px;
+  background:rgba(20,30,55,0.9);
+  padding:30px;
+  border-radius:20px;
+  text-align:center;
+}
+
+.login-box h1{
+  font-size:2rem; /* FIX DU DÉBORDEMENT */
+  margin-bottom:10px;
+  word-break:break-word;
+}
+
+.login-box p{
+  font-size:0.95rem;
+  color:#cbd5e1;
+  margin-bottom:20px;
+}
+
+.login-box input{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:none;
+  margin-bottom:12px;
+  font-size:1rem;
+}
+
+.login-box button{
+  width:100%;
+  padding:12px;
+  border-radius:20px;
+  border:none;
+  background:#38bdf8;
+  color:#020617;
+  font-size:1rem;
+  cursor:pointer;
+}
+
+#error{
+  color:#f87171;
+  font-size:0.9rem;
+  margin-bottom:10px;
+  display:none;
+}
+
+/* ===== DASHBOARD ===== */
+#dashboard{
+  padding:60px 20px;
+  text-align:center;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:25px;
+  margin-top:40px;
+}
+
+.card{
+  background:#1e293b;
+  padding:30px;
+  border-radius:20px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-8px);
+  background:#38bdf8;
+  color:#020617;
+}
+
+/* ===== MODULE ===== */
+.module{
+  padding:60px 20px;
+  min-height:100vh;
+}
+
+.module button{
+  margin-bottom:20px;
+  background:none;
+  color:#38bdf8;
+  border:none;
+  font-size:1rem;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- LOGIN -->
+<div id="login" class="center">
+  <div class="login-box">
+    <h1>MonAppFinance</h1>
+    <p>Assistant intelligent d’investissement</p>
+
+    <div id="error">Adresse email invalide</div>
+    <input id="email" type="email" placeholder="Adresse email">
+    <button onclick="login()">Continuer</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+  <h2>Tableau de bord</h2>
+
+  <div class="cards">
+    <div class="card" onclick="openPage('buy')">Acheter des actions</div>
+    <div class="card" onclick="openPage('search')">Chercher une action</div>
+    <div class="card" onclick="openPage('portfolio')">Mes actions</div>
+  </div>
+</div>
+
+<!-- MODULES -->
+<div id="buy" class="module hidden">
+  <button onclick="back()">← Retour</button>
+  <h2>Acheter des actions</h2>
+  <p>Recommandations court et long terme (à venir).</p>
+</div>
+
+<div id="search" class="module hidden">
+  <button onclick="back()">← Retour</button>
+  <h2>Chercher une action</h2>
+  <p>Analyse détaillée (à venir).</p>
+</div>
+
+<div id="portfolio" class="module hidden">
+  <button onclick="back()">← Retour</button>
+  <h2>Mes actions</h2>
+  <p>Conseils personnalisés (à venir).</p>
+</div>
+
+<script>
+/* ===== LOGIN ===== */
+function login(){
+  const email = document.getElementById("email").value;
+  const error = document.getElementById("error");
+
+  if(!email.includes("@")){
+    error.style.display="block";
+    return;
+  }
+
+  error.style.display="none";
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+}
+
+/* ===== NAV ===== */
+function openPage(id){
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function back(){
+  document.querySelectorAll(".module").forEach(m=>m.classList.add("hidden"));
+  document.getElementById("dashboard").classList.remove("hidden");
+}
+
+/* ===== CARRÉS ANIMÉS ===== */
+const c=document.getElementById("bg");
+const ctx=c.getContext("2d");
+
+function resize(){
+  c.width=innerWidth;
+  c.height=innerHeight;
+}
+resize();
+addEventListener("resize",resize);
+
+const squares=[...Array(80)].map(()=>({
+  x:Math.random()*c.width,
+  y:Math.random()*c.height,
+  s:Math.random()*12+6,
+  v:Math.random()*0.6+0.3
+}));
+
+function anim(){
+  ctx.clearRect(0,0,c.width,c.height);
+  squares.forEach(o=>{
+    ctx.fillStyle="rgba(56,189,248,0.25)";
+    ctx.fillRect(o.x,o.y,o.s,o.s);
+    o.y+=o.v;
+    if(o.y>c.height) o.y=-o.s;
+  });
+  requestAnimationFrame(anim);
+}
+anim();
+</script>
+
+</body>
+</html>
